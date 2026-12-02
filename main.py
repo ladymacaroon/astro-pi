@@ -1,7 +1,7 @@
 from astro_pi_orbit import ISS
 from picamzero import Camera
 import PIL.Image
-import time
+from PIL.ExifTags import TAGS, GPSTAGS
 
 def count_cloud():
         with image1 as im:
@@ -43,11 +43,16 @@ def average_cloud(red, green, blue):
         # print(totalBlue)
     return (totalRed, totalGreen, totalBlue)
 
+def get_gps_coordinates(iss):
+
+    point = iss.coordinates()
+    return (point.latitude.signed_dms(), point.longitude.signed_dms())
+
 
 cam = Camera()
 iss = ISS()
 
-imagename1 = cam.take_photo("gps_image1.jpg")
+imagename1 = cam.take_photo("gps_image1.jpg", gps_coordinates = get_gps_coordinates(iss))
 image1 = PIL.Image.open(imagename1)
 
 red = []
@@ -63,6 +68,10 @@ print(green)
 print(blue)
 
 (averageRed, averageGreen, averageBlue) = average_cloud(red, green, blue)
+
+averageRed = round(averageRed, 0)
+averageGreen = round(averageGreen, 0)
+averageBlue = round(averageBlue, 0)
 
 print(averageRed)
 print(averageGreen)
